@@ -1,0 +1,61 @@
+$primary-color: #667eea;
+$primary-dark: #5568d3;
+$primary-light: #8b9af;
+
+$secondary-color: #764ba2;
+$success-color: #67c23a;
+$warning-color: #e6a23c;
+$danger-color: #f56c6c;
+$info-color: #909399;
+
+$text-primary: #303133;
+$text-regular: #606266;
+$text-secondary: #909399;
+$text-placeholder: #c0c4cc;
+
+$border-color: #dcdfe6;
+$border-color-light: #e4e7ed;
+$border-color-lighter: #ebeef5;
+$border-color-extra-light: #f2f6fc;
+
+$background-color: #f5f7fa;
+$background-color-white: #ffffff;
+$background-color-light: #fafafa;
+$background-color-dark: #303133;
+
+$font-family: 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+$font-size-xs: 12px;
+$font-size-sm: 13px;
+$font-size-base: 14px;
+$font-size-medium: 15px;
+$font-size-large: 16px;
+$font-size-xl: 18px;
+$font-size-xxl: 20px;
+
+$spacing-xs: 4px;
+$spacing-sm: 8px;
+$spacing-base: 16px;
+$spacing-medium: 24px;
+$spacing-large: 32px;
+$spacing-xl: 48px;
+
+$border-radius-sm: 4px;
+$border-radius-base: 6px;
+$border-radius-large: 8px;
+$border-radius-round: 50%;
+
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.24);
+$shadow-base: 0 2px 4px rgba(0, 0, 0, 0.12), 0 0 6px rgba(0, 0, 0, 0.08);
+$shadow-large: 0 4px 12px rgba(0, 0, 0, 0.15);
+$shadow-hover: 0 6px 16px rgba(0, 0, 0, 0.12), 0 3px 6px rgba(0, 0, 0, 0.24);
+
+$transition-base: all 0.3s ease;
+$transition-fast: all 0.15s ease;
+$transition-slow: all 0.5s ease;
+
+$z-index-dialog: 2000;
+$z-index-dropdown: 1000;
+$z-index-tooltip: 1500;
+$z-index-notification: 1900;
+$z-index-loading: 2001;

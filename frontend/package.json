@@ -1,0 +1,36 @@
+{
+  "name": "neighbor-skill-circle-frontend",
+  "version": "1.0.0",
+  "description": "邻里技能圈 - Vue.js 前端应用",
+  "scripts": {
+    "serve": "vue-cli-service serve",
+    "build": "vue-cli-service build",
+    "lint": "vue-cli-service lint"
+  },
+  "dependencies": {
+    "vue": "^2.7.16",
+    "vue-router": "^3.6.5",
+    "vuex": "^3.6.2",
+    "axios": "^1.6.8",
+    "element-ui": "^2.15.14",
+    "socket.io-client": "^4.7.5",
+    "dayjs": "^1.11.10",
+    "qs": "^6.12.1",
+    "vue2-leaflet": "^2.7.1",
+    "leaflet": "^1.9.4"
+  },
+  "devDependencies": {
+    "@vue/cli-service": "~5.0.8",
+    "@vue/cli-plugin-babel": "~5.0.8",
+    "@vue/cli-plugin-router": "~5.0.8",
+    "@vue/cli-plugin-vuex": "~5.0.8",
+    "sass": "^1.75.0",
+    "sass-loader": "^14.2.1",
+    "vue-template-compiler": "^2.7.16"
+  },
+  "browserslist": [
+    "> 1%",
+    "last 2 versions",
+    "not dead"
+  ]
+}
