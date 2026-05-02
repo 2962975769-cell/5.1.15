@@ -70,7 +70,7 @@
               <div class="visual-card">
                 <div class="visual-header">
                   <span class="visual-title">时间币</span>
-                  <span class="visual-balance">10</span>
+                  <span class="visual-balance">{{ initialBalance }}</span>
                 </div>
                 <div class="visual-transactions">
                   <div class="transaction-item">
@@ -181,7 +181,7 @@
               <div class="step-number">1</div>
               <div class="step-content">
                 <h3>注册账户</h3>
-                <p>注册成为邻里技能圈会员，获得10时间币初始奖励</p>
+                <p>注册成为邻里技能圈会员，获得{{ initialBalance }}时间币初始奖励</p>
               </div>
             </div>
             
@@ -239,7 +239,7 @@
               </div>
               <div class="skill-content">
                 <h3 class="skill-title">{{ skill.title }}</h3>
-                <p class="skill-desc">{{ skill.description?.substring(0, 80) }}...</p>
+                <p class="skill-desc">{{ skill.description?.substring(0, descriptionTruncateLength) }}...</p>
                 
                 <div class="skill-meta">
                   <div class="skill-rate">
@@ -255,7 +255,7 @@
                 
                 <div class="skill-tags" v-if="skill.tags_list?.length > 0">
                   <span
-                    v-for="tag in skill.tags_list.slice(0, 3)"
+                    v-for="tag in skill.tags_list.slice(0, maxTagsDisplay)"
                     :key="tag"
                     class="skill-tag"
                   >
@@ -278,7 +278,7 @@
           <div class="cta-content text-center">
             <h2 class="cta-title">准备好加入邻里技能圈了吗？</h2>
             <p class="cta-subtitle">
-              注册成为会员，立即获得10时间币初始奖励，开始您的技能交换之旅
+              注册成为会员，立即获得{{ initialBalance }}时间币初始奖励，开始您的技能交换之旅
             </p>
             <div class="cta-actions">
               <router-link
@@ -314,6 +314,7 @@ import Footer from '@/components/layout/Footer.vue'
 import { mapGetters } from 'vuex'
 import skillsApi from '@/api/skills'
 import recommendationsApi from '@/api/recommendations'
+import { getPopularSkillsCount, getDescriptionTruncateLength, getMaxTagsDisplay } from '@/config'
 
 export default {
   name: 'Home',
@@ -329,8 +330,15 @@ export default {
   },
   computed: {
     ...mapGetters({
-      isAuthenticated: 'auth/isAuthenticated'
-    })
+      isAuthenticated: 'auth/isAuthenticated',
+      initialBalance: 'config/initialBalance'
+    }),
+    descriptionTruncateLength() {
+      return getDescriptionTruncateLength()
+    },
+    maxTagsDisplay() {
+      return getMaxTagsDisplay()
+    }
   },
   async mounted() {
     await this.loadPopularSkills()
@@ -338,7 +346,8 @@ export default {
   methods: {
     async loadPopularSkills() {
       try {
-        const response = await recommendationsApi.getPopular({ limit: 6 })
+        const limit = getPopularSkillsCount()
+        const response = await recommendationsApi.getPopular({ limit })
         this.popularSkills = response.data
       } catch (error) {
         console.error('Failed to load popular skills:', error)

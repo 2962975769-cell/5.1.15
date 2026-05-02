@@ -1,4 +1,5 @@
 import request from '@/utils/axios'
+import { getDefaultSimilarSkillsLimit } from '@/config'
 
 const recommendationsApi = {
   getRecommendations(params) {
@@ -9,9 +10,10 @@ const recommendationsApi = {
     return request.get('/recommendations/popular/', { params })
   },
   
-  getSimilarSkills(skillId, limit = 10) {
+  getSimilarSkills(skillId, limit = null) {
+    const actualLimit = limit !== null ? limit : getDefaultSimilarSkillsLimit()
     return request.get('/recommendations/similar_skills/', {
-      params: { skill_id: skillId, limit }
+      params: { skill_id: skillId, limit: actualLimit }
     })
   },
   

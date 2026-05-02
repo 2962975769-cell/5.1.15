@@ -1,25 +1,34 @@
 import numpy as np
 from django.db.models import Q, Count, Avg, F
 from django.contrib.auth import get_user_model
+from django.conf import settings
 from skills.models import Skill, Booking, SkillCategory
 from reviews.models import Review
 from .models import UserBehavior, UserFavorite
+from core.services import recommendation_config_service
 
 User = get_user_model()
 
 
 class CollaborativeFilteringService:
     def __init__(self):
-        self.behavior_weights = {
-            'view': 1.0,
-            'search': 1.5,
-            'message': 2.0,
-            'favorite': 3.0,
-            'book': 4.0,
-            'review': 5.0,
-        }
+        self._reload_configs()
     
-    def build_user_item_matrix(self, min_interactions=2):
+    def _reload_configs(self):
+        self.behavior_weights = recommendation_config_service.get_behavior_weights()
+        self.min_interactions = recommendation_config_service.get('min_interactions', 2)
+        self.recommendation_count = recommendation_config_service.get('recommendation_count', 10)
+        self.similar_user_count = recommendation_config_service.get('similar_user_count', 5)
+        self.similar_skill_count = recommendation_config_service.get('similar_skill_count', 10)
+        self.user_based_weight = recommendation_config_service.get('user_based_weight', 0.5)
+        self.item_based_weight = recommendation_config_service.get('item_based_weight', 0.5)
+        self.rating_weight = recommendation_config_service.get('rating_weight', 2.0)
+        self.min_similarity_threshold = recommendation_config_service.get('min_similarity_threshold', 0.1)
+        self.popular_count = recommendation_config_service.get('popular_count', 10)
+    
+    def build_user_item_matrix(self, min_interactions=None):
+        if min_interactions is None:
+            min_interactions = self.min_interactions
         users = list(User.objects.annotate(
             interaction_count=Count('behaviors')
         ).filter(interaction_count__gte=min_interactions))
@@ -54,7 +63,7 @@ class CollaborativeFilteringService:
             if review.reviewer_id in user_to_idx and review.skill_id in skill_to_idx:
                 user_idx = user_to_idx[review.reviewer_id]
                 skill_idx = skill_to_idx[review.skill_id]
-                rating_weight = review.rating * 2.0
+                rating_weight = review.rating * self.rating_weight
                 matrix[user_idx, skill_idx] = max(matrix[user_idx, skill_idx], rating_weight)
         
         return matrix, user_to_idx, skill_to_idx
@@ -70,7 +79,12 @@ class CollaborativeFilteringService:
         
         return similarity
     
-    def user_based_recommendations(self, user_id, n_recommendations=10, n_similar_users=5):
+    def user_based_recommendations(self, user_id, n_recommendations=None, n_similar_users=None):
+        if n_recommendations is None:
+            n_recommendations = self.recommendation_count
+        if n_similar_users is None:
+            n_similar_users = self.similar_user_count
+        
         result = self.build_user_item_matrix()
         if result is None:
             return []
@@ -132,7 +146,10 @@ class CollaborativeFilteringService:
         
         return sorted(result, key=lambda x: x['score'], reverse=True)
     
-    def item_based_recommendations(self, user_id, n_recommendations=10):
+    def item_based_recommendations(self, user_id, n_recommendations=None):
+        if n_recommendations is None:
+            n_recommendations = self.recommendation_count
+        
         result = self.build_user_item_matrix()
         if result is None:
             return []
@@ -162,7 +179,7 @@ class CollaborativeFilteringService:
         for rated_skill_idx in user_rated:
             user_rating = matrix[user_idx, rated_skill_idx]
             
-            similar_skills = np.argsort(item_similarity[rated_skill_idx])[::-1][1:11]
+            similar_skills = np.argsort(item_similarity[rated_skill_idx])[::-1][1:self.similar_skill_count+1]
             
             for sim_skill_idx in similar_skills:
                 if sim_skill_idx not in user_rated:
@@ -198,7 +215,10 @@ class CollaborativeFilteringService:
         
         return sorted(result, key=lambda x: x['score'], reverse=True)
     
-    def hybrid_recommendations(self, user_id, n_recommendations=10):
+    def hybrid_recommendations(self, user_id, n_recommendations=None):
+        if n_recommendations is None:
+            n_recommendations = self.recommendation_count
+        
         user_based = self.user_based_recommendations(user_id, n_recommendations)
         item_based = self.item_based_recommendations(user_id, n_recommendations)
         
@@ -212,7 +232,7 @@ class CollaborativeFilteringService:
                     'score': 0,
                     'sources': []
                 }
-            combined[skill_id]['score'] += rec['score'] * 0.5
+            combined[skill_id]['score'] += rec['score'] * self.user_based_weight
             combined[skill_id]['sources'].append('user_based')
         
         for rec in item_based:
@@ -223,7 +243,7 @@ class CollaborativeFilteringService:
                     'score': 0,
                     'sources': []
                 }
-            combined[skill_id]['score'] += rec['score'] * 0.5
+            combined[skill_id]['score'] += rec['score'] * self.item_based_weight
             combined[skill_id]['sources'].append('item_based')
         
         result = [
@@ -246,7 +266,10 @@ class CollaborativeFilteringService:
         
         return result[:n_recommendations]
     
-    def _get_popular_recommendations(self, n_recommendations=10):
+    def _get_popular_recommendations(self, n_recommendations=None):
+        if n_recommendations is None:
+            n_recommendations = self.popular_count
+        
         popular_skills = Skill.objects.filter(
             status='active'
         ).annotate(
@@ -258,7 +281,7 @@ class CollaborativeFilteringService:
         for skill in popular_skills:
             result.append({
                 'skill': skill,
-                'score': skill.total_bookings + (skill.avg_rating * 2),
+                'score': skill.total_bookings + (skill.avg_rating * self.rating_weight),
                 'type': 'popular'
             })
         

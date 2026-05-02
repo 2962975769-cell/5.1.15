@@ -1,5 +1,6 @@
 import request from '@/utils/axios'
 import qs from 'qs'
+import { getDefaultSimilarSkillsLimit } from '@/config'
 
 const skillsApi = {
   getCategories() {
@@ -45,11 +46,12 @@ const skillsApi = {
     return request.post(`/skills/${id}/activate/`)
   },
   
-  getSimilarSkills(skillId, limit = 10) {
+  getSimilarSkills(skillId, limit = null) {
+    const actualLimit = limit !== null ? limit : getDefaultSimilarSkillsLimit()
     return request.get('/skills/', {
       params: {
         id: skillId,
-        limit
+        limit: actualLimit
       }
     })
   }

@@ -134,7 +134,7 @@
       <div class="benefits">
         <div class="benefit-item">
           <i class="el-icon-time"></i>
-          <span>获得 10 时间币初始奖励</span>
+          <span>{{ initialBalanceRewardText }}</span>
         </div>
         <div class="benefit-item">
           <i class="el-icon-bell"></i>
@@ -150,6 +150,9 @@
 </template>
 
 <script>
+import { mapGetters } from 'vuex'
+import { formatInitialBalanceRewardText } from '@/config'
+
 export default {
   name: 'Register',
   data() {
@@ -202,6 +205,14 @@ export default {
           { validator: validateAgreement, trigger: 'change' }
         ]
       }
+    }
+  },
+  computed: {
+    ...mapGetters({
+      initialBalance: 'config/initialBalance'
+    }),
+    initialBalanceRewardText() {
+      return formatInitialBalanceRewardText()
     }
   },
   methods: {

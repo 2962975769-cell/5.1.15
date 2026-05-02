@@ -20,6 +20,7 @@ urlpatterns = [
     path('api/chat/', include('chat.urls')),
     path('api/reviews/', include('reviews.urls')),
     path('api/locations/', include('locations.urls')),
+    path('api/config/', include('core.urls')),
 ]
 
 if settings.DEBUG:

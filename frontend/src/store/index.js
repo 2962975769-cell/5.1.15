@@ -3,6 +3,7 @@ import Vuex from 'vuex'
 import auth from './modules/auth'
 import user from './modules/user'
 import chat from './modules/chat'
+import config from './modules/config'
 
 Vue.use(Vuex)
 
@@ -85,6 +86,7 @@ export default new Vuex.Store({
   modules: {
     auth,
     user,
-    chat
+    chat,
+    config
   }
 })

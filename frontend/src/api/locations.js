@@ -1,15 +1,17 @@
 import request from '@/utils/axios'
+import { getDefaultRadius } from '@/config'
 
 const locationsApi = {
   calculateDistance(from, to) {
     return request.post('/locations/calculate_distance/', { from, to })
   },
   
-  getBoundingBox(latitude, longitude, radius_km = 10) {
+  getBoundingBox(latitude, longitude, radius_km = null) {
+    const actualRadius = radius_km !== null ? radius_km : getDefaultRadius()
     return request.post('/locations/get_bounding_box/', {
       latitude,
       longitude,
-      radius_km
+      radius_km: actualRadius
     })
   },
   
